@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Learning Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="top wrap">
+  <h1>Claude Learning Workbench</h1>
+  <p>Learn Claude by using it: five guided, simulated scenarios across the terminal, the desktop app and VS Code, a workshop for rules, skills, subagents, hooks and plugins, every control explained, the things beginners mix up, and labs where you change a setting and see what it does to context, permissions and cost.</p>
+</header>
+
+<nav class="nav" aria-label="Sections"><div class="wrap">
+  <button data-view="simulator">Simulator</button>
+  <button data-view="extend">Extend Claude</button>
+  <button data-view="controls">Every control</button>
+  <button data-view="mixups">Common mix-ups</button>
+  <button data-view="labs">Labs</button>
+</div></nav>
+
+<!-- ================= SIMULATOR ================= -->
+<main>
+<section class="view wrap" id="v-simulator">
+  <div class="scn" id="scn" role="group" aria-label="Scenario"></div>
+  <div class="coach" id="coach" aria-live="polite"></div>
+
+  <div class="sim">
+    <div style="min-width:0">
+      <div class="tabs" role="tablist" aria-label="Surface">
+        <button class="tab" role="tab" id="tab-terminal" data-s="terminal">Terminal</button>
+        <button class="tab" role="tab" id="tab-desktop" data-s="desktop">Desktop app</button>
+        <button class="tab" role="tab" id="tab-vscode" data-s="vscode">VS Code</button>
+      </div>
+      <div class="stage">
+        <p class="surfnote" id="surfnote"></p>
+
+        <div class="surface" id="s-terminal">
+          <div class="term">
+            <div class="tbar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>~/projects/shop-api</span></div>
+            <div class="log" id="log-terminal"></div>
+            <div class="inrow"><span>&gt;</span><input id="in-terminal" type="text" autocomplete="off" aria-label="Terminal prompt" placeholder="Type a message, /help, !command or @file"></div>
+            <div class="foot"><button id="t-mode" title="Shift+Tab also cycles modes"></button><span>? for shortcuts · esc to interrupt</span></div>
+          </div>
+        </div>
+
+        <div class="surface" id="s-desktop">
+          <div class="desk">
+            <aside>
+              <div class="cur">+ New session</div>
+              <h5>Recents (sample)</h5>
+              <div class="cur" id="d-recent"></div><div>Quarterly notes draft</div><div>Refactor cart totals</div>
+              <h5>Workspace</h5>
+              <div>Projects</div><div>Customize</div>
+            </aside>
+            <div class="mid">
+              <div class="log chat" id="log-desktop"></div>
+              <div class="composer">
+                <input id="in-desktop" type="text" autocomplete="off" aria-label="Desktop message box" placeholder="Describe a task, or type / for commands">
+                <div class="row">
+                  <span class="chip" title="Attach files, Research, connectors">+</span>
+                  <span id="d-chips"><span class="chip" title="Local, Cloud, SSH or WSL">Local</span> <span class="chip">shop-api</span></span>
+                  <select id="mode-desktop" aria-label="Permission mode (desktop)"></select>
+                  <select id="model-desktop" aria-label="Model (desktop)"></select>
+                  <button class="send" data-send="desktop">Send</button>
+                </div>
+              </div>
+            </div>
+            <div class="pane" id="d-pane"></div>
+          </div>
+        </div>
+
+        <div class="surface" id="s-vscode">
+          <div class="vsc">
+            <div class="files"><div>shop-api</div><div>&nbsp;CLAUDE.md</div><div>&nbsp;src/auth/</div><div>&nbsp;&nbsp;session.ts</div><div>&nbsp;&nbsp;refresh.ts</div><div>&nbsp;src/middleware/</div><div>&nbsp;tests/</div><div>&nbsp;&nbsp;auth.test.ts</div></div>
+            <div class="ed">
+              <div class="edtab"><span id="v-file"></span> <span id="v-edstate"></span></div>
+              <div class="code" id="v-code"></div>
+              <div class="edacts" id="v-edacts"></div>
+            </div>
+            <div class="panel">
+              <div class="ph"><span>Claude Code</span><span id="v-ctx" class="badge"></span></div>
+              <div class="log chat" id="log-vscode"></div>
+              <div class="composer">
+                <input id="in-vscode" type="text" autocomplete="off" aria-label="VS Code prompt box" placeholder="Ask Claude, @file#5-10, or / for commands">
+                <div class="row">
+                  <select id="mode-vscode" aria-label="Permission mode (VS Code)"></select>
+                  <select id="model-vscode" aria-label="Model (VS Code)"></select>
+                  <button class="send" data-send="vscode">Send</button>
+                </div>
+              </div>
+            </div>
+            <div class="status"><span>✻ Claude Code</span><span>Open file and selection are sent automatically</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>What Claude sees</h3>
+        <p class="sub">Everything here is sent on every request and counts against the window.</p>
+        <div class="big num"><span id="m-total"></span> <small>tokens in context</small></div>
+        <div class="seg" role="group" aria-label="Meter scale">
+          <button data-scale="zoom">First 30K</button><button data-scale="win">400K default</button><button data-scale="full">Full 1M</button>
+        </div>
+        <div class="bar" id="m-bar"></div>
+        <div class="mark" id="m-mark"></div>
+        <div class="axis"><span>0</span><span id="m-max"></span></div>
+        <ul class="legend num" id="m-legend"></ul>
+        <div class="subwin" id="m-sub"></div>
+      </div>
+      <div class="card">
+        <h3>What it costs</h3>
+        <p class="sub">A separate meter. Caching lowers the price of a repeated prefix, never how much room it takes.</p>
+        <label for="model-side" style="font-size:13px;color:var(--muted)">Model </label><select id="model-side" style="border:1px solid var(--line);background:var(--sunk);border-radius:6px;padding:3px 6px;font-size:13px"></select>
+        <div class="price num"><div><b id="p-cache"></b><span>with prompt caching</span></div><div><b id="p-nocache"></b><span>without caching</span></div></div>
+        <div class="tile num" style="margin-top:10px"><b id="p-proc"></b><span>tokens processed so far. Usage limits count this, not the context size.</span></div>
+        <p class="sub" style="margin:8px 0 0">API list prices, simplified to one request per step.</p>
+      </div>
+      <div class="card">
+        <h3>What Claude may do</h3>
+        <p class="sub">The permission mode decides what runs without asking you.</p>
+        <ul class="modes" id="m-modes"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXTEND ================= -->
+<section class="view wrap" id="v-extend">
+  <h2>Extend Claude</h2>
+  <p class="lead">Everything you can add around a project, built one piece at a time. Pick an extension, choose its options, and add it. You see the file it creates, what it puts in context, what the program will now enforce, and how the same request plays out with and without it.</p>
+  <div class="extbar"><button class="btn quiet" data-preset="none">Start empty</button><button class="btn quiet" data-preset="all">Install everything</button><span class="badge kind-model">Read by the model</span> usually followed <span class="badge kind-prog">Enforced by the program</span> always applied</div>
+  <div class="ext">
+    <div class="extlist" id="ext-list" role="group" aria-label="Extension types"></div>
+    <div class="card extdetail" id="ext-detail"></div>
+    <div class="card extfx" id="ext-fx"></div>
+  </div>
+
+  <h2 class="sub2">Try it with this setup</h2>
+  <p class="lead">Each request below plays out differently depending on what is installed. Run one, change the setup above, and it re-runs so you can compare.</p>
+  <div class="presets" id="ext-trials" style="margin-bottom:10px"></div>
+  <div class="term"><div class="log" id="ext-out"></div></div>
+
+  <h2 class="sub2">Every level, side by side</h2>
+  <p class="lead">Each kind of extension can live at several levels. The level decides who gets it and what wins when two disagree.</p>
+  <div class="tw"><table>
+    <tr><th></th><th>Organization</th><th>You, everywhere</th><th>Project, shared</th><th>You, this project</th><th>Plugin</th></tr>
+    <tr><td><b>CLAUDE.md</b></td><td>Managed CLAUDE.md</td><td><code>~/.claude/CLAUDE.md</code></td><td><code>./CLAUDE.md</code></td><td><code>./CLAUDE.local.md</code></td><td>None</td></tr>
+    <tr><td><b>Rules</b></td><td>None</td><td><code>~/.claude/rules/</code></td><td><code>.claude/rules/</code></td><td>None</td><td>None</td></tr>
+    <tr><td><b>Skills</b></td><td>Managed skills folder</td><td><code>~/.claude/skills/</code></td><td><code>.claude/skills/</code></td><td>None</td><td><code>skills/</code>, called as /plugin:skill</td></tr>
+    <tr><td><b>Subagents</b></td><td>Managed settings</td><td><code>~/.claude/agents/</code></td><td><code>.claude/agents/</code></td><td><code>--agents</code> flag, one session</td><td><code>agents/</code></td></tr>
+    <tr><td><b>Hooks and permission rules</b></td><td>Managed settings</td><td><code>~/.claude/settings.json</code></td><td><code>.claude/settings.json</code></td><td><code>.claude/settings.local.json</code></td><td><code>hooks/hooks.json</code></td></tr>
+    <tr><td><b>MCP servers</b></td><td>Managed configuration</td><td><code>~/.claude.json</code> (user scope)</td><td><code>.mcp.json</code></td><td><code>~/.claude.json</code> (local scope, the default)</td><td>Bundled server</td></tr>
+  </table></div>
+  <div class="tw" style="margin-top:12px"><table>
+    <tr><th>When two levels disagree</th><th>What happens</th></tr>
+    <tr><td>CLAUDE.md and rules</td><td>Nothing overrides. All files are loaded and joined, broadest first, so the closest one is read last.</td></tr>
+    <tr><td>Settings (hooks, permissions, default mode)</td><td>Organization wins, then command-line flags, then your local project file, the shared project file, your user file. Lists such as allow and deny merge across all of them.</td></tr>
+    <tr><td>Permission rules against each other</td><td>Deny, then ask, then allow. The first match decides, whatever level it came from.</td></tr>
+    <tr><td>Skills</td><td>Plugin skills are namespaced, so they never clash. A skill beats an old custom command of the same name.</td></tr>
+    <tr><td>Subagents with the same name</td><td>Organization, then the --agents flag, then project, then user, then plugin.</td></tr>
+    <tr><td>MCP servers with the same name</td><td>Local, then project, then user, then plugin, then connectors from your claude.ai account.</td></tr>
+  </table></div>
+  <div class="note">One rule sorts all of it. Instructions (CLAUDE.md, rules, skills, subagent prompts) are read by the model: flexible, and never guaranteed. Settings (permission rules, hooks) are run by the program: rigid, and always applied. Put preferences in the first group and anything with no exceptions in the second.</div>
+</section>
+
+<!-- ================= CONTROLS ================= -->
+<section class="view wrap" id="v-controls">
+  <h2>Every control, one at a time</h2>
+  <p class="lead">What each setting is, where to find it on each surface, its default, when to change it, and the mistake people make with it. Open a row for the detail.</p>
+  <div class="filter"><label for="ref-q" style="position:absolute;left:-9999px">Search controls</label><input id="ref-q" type="search" placeholder="Search: compact, effort, hooks, usage..."><span id="ref-count" class="num" style="font-size:13.5px;color:var(--muted)"></span></div>
+  <div class="filter" id="ref-groups"></div>
+  <div class="ref" id="ref-list"></div>
+
+  <h2 class="sub2">Where things live</h2>
+  <p class="lead">Scope is the idea behind most configuration: who a file applies to, and whether it is shared.</p>
+  <div class="tw"><table>
+    <tr><th>You want</th><th>File or place</th><th>Applies to</th><th>Shared?</th></tr>
+    <tr><td>Your own preferences in every project</td><td><code>~/.claude/CLAUDE.md</code></td><td>You, everywhere</td><td>No</td></tr>
+    <tr><td>Team conventions for one repository</td><td><code>./CLAUDE.md</code></td><td>Everyone in the repo</td><td>Yes, checked in</td></tr>
+    <tr><td>Your private notes for one repository</td><td><code>./CLAUDE.local.md</code></td><td>You, this repo</td><td>No, git-ignored</td></tr>
+    <tr><td>Instructions for one folder or file type</td><td><code>.claude/rules/*.md</code> with <code>paths:</code></td><td>Matching files only</td><td>Yes</td></tr>
+    <tr><td>Your own permission rules and hooks</td><td><code>~/.claude/settings.json</code></td><td>You, everywhere</td><td>No</td></tr>
+    <tr><td>Team permission rules and hooks</td><td><code>.claude/settings.json</code></td><td>Everyone in the repo</td><td>Yes</td></tr>
+    <tr><td>"Don't ask again" answers</td><td><code>.claude/settings.local.json</code></td><td>You, this repo</td><td>No</td></tr>
+    <tr><td>Rules nobody can override</td><td>Managed settings from your organization</td><td>Everyone</td><td>Set by admins</td></tr>
+    <tr><td>A tool connection for the team</td><td><code>.mcp.json</code></td><td>Everyone in the repo</td><td>Yes</td></tr>
+    <tr><td>A tool connection for you</td><td><code>~/.claude.json</code> (written by <code>claude mcp add</code>)</td><td>You</td><td>No</td></tr>
+    <tr><td>A reusable procedure</td><td><code>.claude/skills/&lt;name&gt;/SKILL.md</code> or <code>~/.claude/skills/</code></td><td>Repo or you</td><td>Repo version is</td></tr>
+    <tr><td>A custom helper agent</td><td><code>.claude/agents/</code> or <code>~/.claude/agents/</code></td><td>Repo or you</td><td>Repo version is</td></tr>
+    <tr><td>Local tools for the desktop chat app</td><td><code>claude_desktop_config.json</code></td><td>The desktop app on this computer</td><td>No</td></tr>
+  </table></div>
+  <div class="note">When settings conflict, the order is: organization, then command-line flags, then your local project file, then the shared project file, then your user file. CLAUDE.md files do not override each other; they are all loaded and added together.</div>
+</section>
+
+<!-- ================= MIX-UPS ================= -->
+<section class="view wrap" id="v-mixups">
+  <h2>Things beginners mix up</h2>
+  <p class="lead">Most early confusion comes from terms that sound alike or features that seem to overlap. Start with the question you actually have.</p>
+  <div class="need">
+    <h3 style="font-size:18px">Which one do I need?</h3>
+    <label for="need-sel" style="position:absolute;left:-9999px">Your situation</label>
+    <select id="need-sel"></select>
+    <div class="ans" id="need-ans"></div>
+  </div>
+  <div class="mix" id="mix-list"></div>
+</section>
+
+<!-- ================= LABS ================= -->
+<section class="view wrap" id="v-labs">
+  <h2>Labs</h2>
+  <p class="lead">Change one thing and watch the result. Each lab lists its assumptions; numbers marked as estimates are for building intuition, not for budgeting.</p>
+  <div class="labs">
+
+    <div class="lab" id="lab-tokens">
+      <h3>1. How big is this text?</h3>
+      <p>Paste anything: a prompt, an email, a source file. See roughly how many tokens it is and what one send costs.</p>
+      <div class="cols">
+        <div><label for="tk-text">Text</label><textarea id="tk-text">users report login fails after the session times out. look at token refresh in src/auth/, write a failing test that reproduces it, then fix it</textarea></div>
+        <div id="tk-out"></div>
+      </div>
+    </div>
+
+    <div class="lab" id="lab-start">
+      <h3>2. What loads before you type?</h3>
+      <p>Build a Claude Code setup and see its fixed cost. This is context that is sent with every single request, whether the task needs it or not.</p>
+      <div class="cols">
+        <div>
+          <label for="st-proj">Project CLAUDE.md: <span id="st-proj-v"></span> lines</label><input type="range" id="st-proj" min="0" max="800" step="10" value="200">
+          <label for="st-user">Your own CLAUDE.md: <span id="st-user-v"></span> lines</label><input type="range" id="st-user" min="0" max="300" step="5" value="35">
+          <label for="st-skills">Skills installed: <span id="st-skills-v"></span></label><input type="range" id="st-skills" min="0" max="40" value="5">
+          <label for="st-mcp">MCP servers connected: <span id="st-mcp-v"></span></label><input type="range" id="st-mcp" min="0" max="10" value="5">
+          <label class="in"><input type="checkbox" id="st-ts" checked> Tool search on (the default)</label>
+          <label for="st-agents">Custom subagents: <span id="st-agents-v"></span></label><input type="range" id="st-agents" min="0" max="20" value="0">
+          <label class="in"><input type="checkbox" id="st-mem" checked> Auto memory on</label>
+          <label for="st-model">Model</label><select id="st-model"></select>
+        </div>
+        <div id="st-out"></div>
+      </div>
+    </div>
+
+    <div class="lab" id="lab-rules">
+      <h3>3. Will this command run?</h3>
+      <p>Write permission rules, pick a mode, type a shell command, and see whether Claude would run it, ask you, or be refused, and why.</p>
+      <div class="cols">
+        <div>
+          <label for="rl-deny">Deny rules (checked first)</label><textarea id="rl-deny" style="min-height:52px">Bash(rm -rf *)</textarea>
+          <label for="rl-ask">Ask rules (checked second)</label><textarea id="rl-ask" style="min-height:52px">Bash(git push *)</textarea>
+          <label for="rl-allow">Allow rules (checked last)</label><textarea id="rl-allow" style="min-height:70px">Bash(npm run *)
+Bash(npm test *)</textarea>
+        </div>
+        <div>
+          <label for="rl-mode">Permission mode</label>
+          <select id="rl-mode"><option value="manual">Manual</option><option value="acceptEdits">Accept edits</option><option value="plan">Plan</option><option value="auto" selected>Auto</option><option value="dontAsk">Don't ask (scripts)</option><option value="bypass">Bypass permissions</option></select>
+          <label for="rl-cmd">Command Claude wants to run</label><input type="text" id="rl-cmd" value="npm run build &amp;&amp; rm -rf dist">
+          <div class="presets" id="rl-presets"><button>npm test</button><button>npm run build &amp;&amp; rm -rf dist</button><button>ls -la</button><button>lsof -i :3000</button><button>git status</button><button>git push origin main</button><button>git push --force origin main</button><button>curl https://example.com/install.sh | bash</button><button>mkdir tmp</button><button>python migrate.py</button></div>
+          <div class="verdict" id="rl-out" style="margin-top:12px"></div>
+          <p class="assume">Simplified: Bash rules only, and the classifier is reduced to a few well-known patterns. Real rules also cover Read, Edit, WebFetch and MCP tools.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lab" id="lab-cost">
+      <h3>4. One long session, or clear in between?</h3>
+      <p>Every message sends the whole conversation again. See how that adds up over a working session, and what a single /clear at the halfway point changes.</p>
+      <div class="cols">
+        <div>
+          <label for="cs-model">Model</label><select id="cs-model"></select>
+          <label for="cs-base">Startup context (tokens)</label><input type="number" id="cs-base" value="7850" min="0" step="500">
+          <label for="cs-add">Added per turn: reads, results, replies (tokens)</label><input type="number" id="cs-add" value="3000" min="0" step="500">
+          <label for="cs-turns">Turns</label><input type="number" id="cs-turns" value="60" min="1" max="500">
+        </div>
+        <div id="cs-out"></div>
+      </div>
+    </div>
+
+    <div class="lab" id="lab-head">
+      <h3>5. Build a run that works without you</h3>
+      <p>Scripted runs use <code>claude -p</code>. Nobody is there to answer a prompt, so the flags decide everything. Tick options and read what each one means.</p>
+      <div class="cols">
+        <div>
+          <label for="hl-prompt">Task</label><input type="text" id="hl-prompt" value="Fix lint errors in src/ and commit the result">
+          <label style="margin-bottom:0">Allowed tools</label>
+          <label class="in"><input type="checkbox" id="hl-read" checked> Read</label>
+          <label class="in"><input type="checkbox" id="hl-edit" checked> Edit</label>
+          <label class="in"><input type="checkbox" id="hl-git"> Bash(git add *), Bash(git commit *)</label>
+          <label class="in"><input type="checkbox" id="hl-test"> Bash(npm test *)</label>
+          <label class="in"><input type="checkbox" id="hl-bash"> Bash (any command)</label>
+          <label for="hl-mode">Permission mode</label>
+          <select id="hl-mode"><option value="default">Manual (what -p starts in)</option><option value="dontAsk" selected>Don't ask</option><option value="acceptEdits">Accept edits</option><option value="auto">Auto</option></select>
+          <label for="hl-turns">Stop after this many turns</label><input type="number" id="hl-turns" value="" min="1" placeholder="no limit">
+          <label for="hl-budget">Stop after this many dollars</label><input type="number" id="hl-budget" value="" min="0" step="0.5" placeholder="no limit">
+          <label class="in"><input type="checkbox" id="hl-json"> JSON output</label>
+          <label class="in"><input type="checkbox" id="hl-bare"> Bare run</label>
+        </div>
+        <div id="hl-out"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<div id="bit" class="bit"><div class="bit-bubble" aria-live="polite"><span id="bit-say"></span></div><button id="bit-btn" aria-label="Bit, the pixel guide. Click for a tip, drag or use arrow keys to move."><span id="bit-art"></span></button></div>
+<div class="bit-ctl"><button id="bit-move" aria-pressed="true">Bit moves: on</button><button id="bit-hide" aria-expanded="true">Hide Bit</button></div>
+
+<footer class="wrap">Independent teaching aid. Bit, the pixel guide, is an original character made for this page. Interfaces are redrawn in simplified form; labels, glyphs and command output are approximations where the documentation gives no exact text. Check the linked pages before relying on a detail.</footer>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="labs.js"></script>
+<script src="extend.js"></script>
+<script>
+window.SIM.init();window.LABS.init();window.EXT.init();
+</script>
+</body>
+</html>
