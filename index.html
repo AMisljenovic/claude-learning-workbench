@@ -12,7 +12,7 @@
 
 <header class="top wrap">
   <h1>Claude Learning Workbench</h1>
-  <p>Learn how Claude and coding agents work, from the first ideas to hands-on practice. New to this? Begin with Start here. After that: five guided, simulated scenarios, a workshop for notes, rules and add-ons, every control explained, and labs.</p>
+  <p>Learn how Claude and coding agents work, starting from zero. Start here is a fourteen-step journey with pictures you can turn and things to click. After it: simulated scenarios, a workshop for notes, rules and add-ons, every control explained, and labs.</p>
 </header>
 
 <nav class="nav" aria-label="Sections"><div class="wrap">
@@ -26,86 +26,9 @@
 
 <!-- ================= SIMULATOR ================= -->
 <main>
-<!-- ================= BASICS ================= -->
+<!-- ================= START HERE ================= -->
 <section class="view wrap" id="v-basics">
-  <h2>Start here</h2>
-  <p class="lead">No background needed. Six short ideas, each with something to click. About fifteen minutes. The numbers on this screen are made up to show how things work.</p>
-
-  <div class="b-sec">
-    <div class="b-txt"><span class="step">Idea 1</span><h3>The model writes one word at a time</h3>
-      <p>Claude is a language model. It has read an enormous amount of text, and from that it learned what tends to come next. When you ask it something, it writes the reply piece by piece, each time choosing a likely next word.</p>
-      <p>Three things follow from this:</p>
-      <ul><li><b>It can be wrong and sound sure.</b> It writes what is likely, which is usually right and sometimes not. Check anything that matters.</li><li><b>Its knowledge stops at a date.</b> It knows what it read before it was released. It does not know today's news or your files unless they are given to it.</li><li><b>It does not learn from your chat.</b> Talking to it does not change the model.</li></ul></div>
-    <div class="card b-demo" id="b-next"></div>
-  </div>
-
-  <div class="b-sec">
-    <div class="b-txt"><span class="step">Idea 2</span><h3>The context window is the model's desk</h3>
-      <p>The model can only work with what is in front of it right now. That space is called the <b>context window</b>. Think of it as a desk: your messages, its replies, any file it opened and any document you pasted are all laid out on it.</p>
-      <ul><li><b>The desk has a size.</b> It is large, and it is not endless.</li><li><b>The whole desk is re-read for every message.</b> The model has no memory between messages, so the program sends everything again each time. A fuller desk means slower replies and more of your allowance used.</li><li><b>A new conversation clears the desk.</b> Nothing carries over except the standing notes.</li><li><b>When the desk is nearly full, the program tidies up</b> by replacing the conversation with a summary. Detail can be lost.</li></ul>
-      <p>Try the buttons and watch both numbers: what is on the desk, and how much the model has had to read in total.</p></div>
-    <div class="card b-demo" id="b-desk"></div>
-  </div>
-
-  <div class="b-sec">
-    <div class="b-txt"><span class="step">Idea 3</span><h3>Everything is counted in tokens</h3>
-      <p>The model does not see letters or whole words. Text is cut into small pieces called <b>tokens</b>: a short word is one token, a long word is several.</p>
-      <p>You will meet tokens in three places: the size of the desk, your usage limit, and the price. More text in, or more text out, means more tokens.</p></div>
-    <div class="card b-demo"><label for="b-tokin" class="b-lab">Type anything</label><input id="b-tokin" type="text" value="Why is the login test failing unexpectedly?"><div id="b-tokout"></div></div>
-  </div>
-
-  <div class="b-sec">
-    <div class="b-txt"><span class="step">Idea 4</span><h3>The model only writes. A program does the rest</h3>
-      <p>On its own, a model can only produce text. It cannot open a file, run a command or browse a site. To do real work it sits inside a program that acts on its behalf. People call that program the <b>harness</b>. Claude Code and the Claude desktop app are harnesses.</p>
-      <p>The harness does four jobs: it sends your messages and the conversation to the model, it offers the model a list of <b>tools</b> (read a file, edit a file, run a command, search the web), it carries out the tools the model asks for, and it applies your rules about what is allowed.</p>
-      <p>A model working in this ask-act-look-again loop is called an <b>agent</b>. When the work is on code, a <b>coding agent</b>. Step through one task to see who does what.</p></div>
-    <div class="card b-demo" id="b-loop"></div>
-  </div>
-
-  <div class="b-sec two">
-    <div class="b-txt"><span class="step">Idea 5</span><h3>You stay in charge through permissions</h3>
-      <p>Because the harness does the acting, it is also where the brakes are. It decides, by your settings, what happens without asking and what needs your yes.</p>
-      <ul><li><b>Looking is usually free.</b> Reading files and searching do not change anything.</li><li><b>Changing things can need approval.</b> Editing files and running commands are asked about, or reviewed automatically, depending on the mode you pick.</li><li><b>Some things can be forbidden outright.</b> A rule in the settings is enforced by the program every time. An instruction in a message is only a request to the model.</li></ul></div>
-    <div class="b-txt"><span class="step">Idea 6</span><h3>Notes are how it "remembers"</h3>
-      <p>Since each conversation starts with a clear desk, anything Claude should always know has to be written down somewhere that is put on the desk at the start.</p>
-      <ul><li><b>A notes file for the project</b> (called CLAUDE.md in Claude Code) holds things like how to run the tests and what not to touch.</li><li><b>Saved memory</b> holds short facts about you and your preferences.</li><li><b>Both take up desk space in every conversation</b>, so short and specific beats long and complete.</li></ul>
-      <p>If you find yourself repeating the same instruction in every chat, it belongs in the notes.</p></div>
-  </div>
-
-  <h2 class="sub2">Five things to remember</h2>
-  <div class="b-five">
-    <div><b>1</b>Claude sees only what is on the desk. If it matters, put it there: name the file, paste the error, say what you want.</div>
-    <div><b>2</b>The whole conversation is re-read every time. Start a new conversation for a new topic.</div>
-    <div><b>3</b>It writes what is likely. Ask it to check its own work: run the tests, show the source.</div>
-    <div><b>4</b>The program acts, under your rules. Read what it asks to do before you say yes.</div>
-    <div><b>5</b>What should last goes in the notes. What must never happen goes in the settings.</div>
-  </div>
-
-  <h2 class="sub2">Words you will hear</h2>
-  <dl class="b-gloss">
-    <div><dt>Model (LLM)</dt><dd>The part that reads text and writes text. Claude is a model. LLM stands for large language model.</dd></div>
-    <div><dt>Prompt</dt><dd>What you send to the model: your message, plus anything attached to it.</dd></div>
-    <div><dt>Token</dt><dd>A small piece of text. The unit for sizes, limits and prices.</dd></div>
-    <div><dt>Context window</dt><dd>Everything the model can see right now. The desk.</dd></div>
-    <div><dt>Harness</dt><dd>The program around the model that sends messages, runs tools and applies rules. Claude Code is one.</dd></div>
-    <div><dt>Tool</dt><dd>An action the harness can perform when the model asks: read a file, run a command, search.</dd></div>
-    <div><dt>Agent</dt><dd>A model working in a loop with tools until a task is done, instead of giving one reply.</dd></div>
-    <div><dt>Coding agent</dt><dd>An agent whose tools are for software work: reading and editing code, running tests.</dd></div>
-    <div><dt>Permission mode</dt><dd>How much the harness lets the agent do without asking you.</dd></div>
-    <div><dt>Compaction</dt><dd>Tidying a full desk by replacing the conversation with a summary.</dd></div>
-    <div><dt>CLAUDE.md</dt><dd>The project notes file that Claude Code loads at the start of every conversation.</dd></div>
-    <div><dt>Subagent</dt><dd>A helper with its own separate desk. It does a job and hands back a short report.</dd></div>
-    <div><dt>MCP server, connector</dt><dd>A plug that gives the agent tools for another system, such as GitHub or Slack.</dd></div>
-    <div><dt>Skill</dt><dd>A saved set of instructions for a task you repeat, loaded only when needed.</dd></div>
-    <div><dt>Hook</dt><dd>A command the harness runs automatically at set moments, such as after every edit.</dd></div>
-    <div><dt>Usage limit</dt><dd>How much you can use in a period of time. It is counted in tokens the model had to read and write.</dd></div>
-  </dl>
-
-  <h2 class="sub2">Check yourself</h2>
-  <div class="b-quizw" id="b-quiz"></div>
-
-  <h2 class="sub2">Where to go next</h2>
-  <div class="b-acts row"><button class="btn primary" data-go="simulator">Watch it happen: the Simulator</button><button class="btn" data-go="mixups">Terms that sound alike</button><button class="btn" data-go="extend">Notes, rules and add-ons</button></div>
+  <div id="jr"></div>
 </section>
 
 <section class="view wrap" id="v-simulator">
@@ -400,9 +323,10 @@ Bash(npm test *)</textarea>
 <script src="engine.js"></script>
 <script src="labs.js"></script>
 <script src="extend.js"></script>
-<script src="basics.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="journey.js"></script>
 <script>
-window.SIM.init();window.LABS.init();window.BASICS.init();window.EXT.init();
+window.SIM.init();window.LABS.init();window.JOURNEY.init();window.EXT.init();
 </script>
 </body>
 </html>
