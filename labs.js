@@ -9,8 +9,8 @@ const M=window.SIM_MODELS;
 const src=k=>{const s=window.SRC[k];return s?'<a href="'+s[1]+'">'+h(s[0])+"</a>":""};
 
 /* ---------- views ---------- */
-const VIEWS=["simulator","extend","controls","mixups","labs"];
-function show(v){if(VIEWS.indexOf(v)<0)v="simulator";
+const VIEWS=["basics","simulator","extend","controls","mixups","labs"];
+function show(v){if(VIEWS.indexOf(v)<0)v="basics";
  VIEWS.forEach(k=>{$("v-"+k).classList.toggle("on",k===v);const b=document.querySelector('[data-view="'+k+'"]');if(k===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
 function go(v){try{history.replaceState(null,"","#"+v)}catch(e){}show(v);window.scrollTo(0,0)}
 

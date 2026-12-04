@@ -159,6 +159,7 @@ const FR={
 const COL={b:"#7fc8d8",e:"#12202a",m:"#12202a",a:"#f2c14e",r:"#e06c5c",s:"#5a8794",f:"#5a8794"};
 const sprite=k=>'<svg viewBox="0 0 9 11" width="54" height="66" shape-rendering="crispEdges" aria-hidden="true">'+FR[k].map((row,y)=>row.split("").map((c,x)=>c==="."?"":'<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+COL[c]+'"/>').join("")).join("")+"</svg>";
 const TIPS={
+ basics:["Start with Idea 1 and click every button. Nothing here can break.","On the desk demo, paste a long document, then ask three questions. Watch the second number.","Stuck on a word? The list near the bottom explains each one in a sentence.","When the five questions feel easy, open the Simulator."],
  simulator:["Press Shift+Tab in the terminal prompt to change what I'm allowed to do.","Type /context at any point. It shows what is filling the window.","Try the same scenario in Manual mode, then in Auto. Count the prompts.","Stuck on a wrong turn? /rewind takes you back a step.","Watch the two meters. Context is room. Processed tokens are what you pay for."],
  extend:["Add CLAUDE.md, then run \"Delete the old migration files\". Now add the deny rule and run it again.","Blue badge means the model reads it. Coral badge means the program enforces it.","Set the skill to \"Only you\" and ask for a write-up in plain words. Claude won't find it.","Switch the rule between scoped and always, and watch the startup bar.","Press \"Install everything\" and see what the startup cost becomes."],
  controls:["Search for a word like compact or usage. Matching rows open by themselves.","Every row ends with the mistake people make most often.","The table at the bottom shows which file each kind of setting lives in."],
@@ -168,7 +169,7 @@ const TIPS={
 FR.walk1=FR.idle.slice(0,9).concat(["..f....f.",".ff...ff."]);
 FR.walk2=FR.idle.slice(0,9).concat([".f....f..",".ff...ff."]);
 let tipI=0,mood="idle",hidden=false,talkT=null;
-function viewNow(){const v=document.querySelector(".view.on");return v?v.id.slice(2):"simulator"}
+function viewNow(){const v=document.querySelector(".view.on");return v?v.id.slice(2):"basics"}
 function bitSay(text,m){mood=m||"idle";$("bit-art").innerHTML=sprite(mood);$("bit-say").textContent=text;const el=$("bit");el.classList.toggle("alert",mood==="alert");el.classList.add("talk");clearTimeout(talkT);if(mood!=="alert")talkT=setTimeout(()=>el.classList.remove("talk"),4000)}
 function bitAuto(){
  if(hidden)return;
